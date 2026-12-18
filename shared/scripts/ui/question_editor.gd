@@ -352,7 +352,7 @@ func _refresh_sets() -> void:
 		name_label.text = str(s["name"])
 		var tag: String = {"edited": _t("host.options.set_edited"), "user": _t("host.options.set_user")}.get(str(s["source"]), "")
 		(row.get_node("HBox/Tag") as Label).text = tag.strip_edges()
-		(row.get_node("HBox/Count") as Label).text = _tf("host.question_editor.count_short", {"count": (s["questions"] as Array).size()})
+		(row.get_node("HBox/Count") as Label).text = _tf("host.question_editor.count_short", {"questions": Bank.questions_count((s["questions"] as Array).size())})
 		row.tooltip_text = "%s\nid: %s" % [str(s.get("description", "")), id] if str(s.get("description", "")) != "" else "id: " + id
 		_hook_row_hover(row, false)
 		row.gui_input.connect(func(e: InputEvent) -> void:
@@ -418,7 +418,7 @@ func _on_delete_set() -> void:
 		_say(_t("host.question_editor.cannot_delete_builtin"), false)
 		return
 	var name := str(_set["name"])
-	var question := _tf("host.question_editor.confirm_delete", {"name": name, "count": (_set["questions"] as Array).size()})
+	var question := _tf("host.question_editor.confirm_delete", {"name": name, "questions": Bank.questions_count((_set["questions"] as Array).size())})
 	if source == "edited":
 		question = _tf("host.question_editor.confirm_revert", {"name": name})
 	_ask_confirm(question, func() -> void:
@@ -489,9 +489,9 @@ func _import_file(path: String) -> void:
 	_open_set(str(r["id"]))
 	var skipped: Array = r["skipped"]
 	var skipped_str := _tf("host.question_editor.skipped_part", {"count": skipped.size()}) if not skipped.is_empty() else ""
-	_say(_tf("host.question_editor.imported_status", {"name": r["name"], "count": r["imported"], "skipped": skipped_str}))
+	_say(_tf("host.question_editor.imported_status", {"name": r["name"], "questions": Bank.questions_count(int(r["imported"])), "skipped": skipped_str}))
 	if not skipped.is_empty():
-		_report(_t("host.question_editor.import_report_title"), _tf("host.question_editor.import_report_msg", {"count": r["imported"], "name": r["name"], "skipped": _skipped_text(skipped)}))
+		_report(_t("host.question_editor.import_report_title"), _tf("host.question_editor.import_report_msg", {"questions": Bank.questions_count(int(r["imported"])), "name": r["name"], "skipped": _skipped_text(skipped)}))
 
 
 func _skipped_text(skipped: Array) -> String:
@@ -521,7 +521,7 @@ func _update_set_header() -> void:
 	for q in questions:
 		if Bank.is_question_enabled(_set_id, str(q.get("id", "")), sel):
 			on += 1
-	_set_count.text = _tf("host.question_editor.set_count", {"count": questions.size(), "on": on})
+	_set_count.text = _tf("host.question_editor.set_count", {"questions": Bank.questions_count(questions.size()), "on": on})
 
 
 ## Wiersze pytań wg szukanego tekstu i filtra typu: przełącznik „w grze”, treść, typ, trudność (●○), menu „⋯”.

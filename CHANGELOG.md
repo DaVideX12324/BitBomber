@@ -5,6 +5,9 @@ w repo hosta (Artefakt Wiedzy). Plany są w roadmapie README / liście zadań (n
 
 ## [Unreleased]
 
+### Naprawiono
+- Edytor pytań: liczba pytań odmieniana („2 pytania” zamiast „2 pytań”), błąd JSON przy imporcie podaje linię od 1 (było „linia 0”).
+
 ## [1.0.2] — 2026-11-24
 
 ### Dodano

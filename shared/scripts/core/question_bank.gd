@@ -64,6 +64,22 @@ static func _tf(key: String, args: Dictionary, fallback: String = "") -> String:
 	return _t(key, fallback).format(args)
 
 
+## „1 pytanie”, „2 pytania”, „5 pytań” (host.options.questions_count.one / few / many).
+static func questions_count(n: int) -> String:
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		var i18n := (loop as SceneTree).root.get_node_or_null("I18nService")
+		if i18n and i18n.has_method("plural"):
+			return str(i18n.call("plural", "host.options.questions_count", n))
+	# Bez I18nService (kopia w BitBomberze samodzielnym): polska odmiana z FALLBACK_TEXTS.
+	var form := "many"
+	if n == 1:
+		form = "one"
+	elif n % 10 >= 2 and n % 10 <= 4 and not (n % 100 >= 12 and n % 100 <= 14):
+		form = "few"
+	return _tf("host.options.questions_count." + form, {"n": n}, "%d" % n)
+
+
 static func get_type_name(type: String) -> String:
 	return _t("host.quiz.type." + type, TYPE_NAMES.get(type, type))
 
@@ -155,7 +171,7 @@ static func import_file(path: String) -> Dictionary:
 		return result
 	var json := JSON.new()
 	if json.parse(text) != OK:
-		result["error"] = _tf("host.quiz.err.invalid_json", {"line": json.get_error_line(), "msg": json.get_error_message()})
+		result["error"] = _tf("host.quiz.err.invalid_json", {"line": json.get_error_line() + 1, "msg": json.get_error_message()})
 		return result
 	var raw: Array = []
 	var name := path.get_file().get_basename()
